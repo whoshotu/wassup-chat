@@ -34,6 +34,8 @@ import type { DecodeResult as BaseDecodeResult, GeminiUsageStats } from '@/types
 import { usePersonalDictionary } from '@/hooks/usePersonalDictionary'
 import { PersonalDictionaryCard } from '@/components/PersonalDictionaryCard'
 import { TranslationEngineBadge } from '@/components/TranslationEngineBadge'
+import { SiteFooter } from '@/components/SiteFooter'
+import { DEFAULT_GEMINI_MODEL, getFallbackGeminiModel } from '@/lib/models'
 
 // UI-level decode record: the shared decode result plus what history needs.
 type DecodeResult = BaseDecodeResult & {
@@ -580,9 +582,44 @@ export function DecoderPage() {
 
           <div className="flex gap-2">
             <Button
-              onClick={() => {
-                localStorage.setItem('wassup_gemini_api_key', geminiApiKey)
-                setGeminiUsage(getUsage())
+              onClick={async () => {
+                const key = geminiApiKey.trim()
+                if (!key) return
+                try {
+                  const modelIds = [DEFAULT_GEMINI_MODEL, getFallbackGeminiModel(DEFAULT_GEMINI_MODEL)].filter(
+                    (modelId): modelId is string => typeof modelId === 'string'
+                  )
+                  let verified = false
+                  for (const modelId of modelIds) {
+                    const response = await fetch(
+                      `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`,
+                      {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-goog-api-key': key },
+                        body: JSON.stringify({
+                          contents: [{ parts: [{ text: 'Reply with OK.' }] }]
+                        })
+                      }
+                    )
+                    if (response.ok) {
+                      verified = true
+                      break
+                    }
+                    if (response.status !== 404) break
+                  }
+                  if (!verified) {
+                    setGeminiApiKey('')
+                    localStorage.removeItem('wassup_gemini_api_key')
+                    setGeminiUsage(getUsage())
+                    alert('Gemini rejected the API key or did not make a supported model available.')
+                    return
+                  }
+                  localStorage.setItem('wassup_gemini_api_key', key)
+                  setGeminiApiKey(key)
+                  setGeminiUsage(getUsage())
+                } catch {
+                  alert('Could not verify the Gemini API key. Check your connection and try again.')
+                }
               }}
               className="bg-primary hover:bg-primary/90 text-white rounded-xl text-sm"
             >
@@ -772,6 +809,11 @@ export function DecoderPage() {
           {activeTab === 'info' && renderInfo()}
         </div>
       </main>
+
+      {/* Footer */}
+      <div className="pb-20">
+        <SiteFooter />
+      </div>
 
       {/* Bottom Nav */}
       <nav className="fixed bottom-0 left-0 right-0 border-t border-white/5 bg-[#0a0a0c]/90 backdrop-blur-xl px-4 py-3 flex items-center justify-around z-50">

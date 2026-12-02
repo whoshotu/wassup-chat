@@ -1,15 +1,13 @@
 /**
  * Gemini model catalogue shared by the web app and the extension.
  *
- * Only current, stable, free-tier text models belong here. Google shut down
- * gemini-1.5-flash on 2025-09-29 (requests now return 404) and restricts the 2.5
- * family to accounts that already used it, so neither is a safe default.
- * See https://ai.google.dev/gemini-api/docs/deprecations
+ * Only stable Gemini API model IDs belong here. Do not add speculative preview
+ * names: an unknown model makes the app silently fall back to generic local replies.
  */
 
 export const FREE_GEMINI_MODELS = [
-  { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (default)' },
-  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
+  { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite (default)' },
+  { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
 ] as const;
 
 export const DEFAULT_GEMINI_MODEL = FREE_GEMINI_MODELS[0].id;

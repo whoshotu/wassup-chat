@@ -10,10 +10,8 @@
 The project review found a set of defects; this branch fixes them. No Learning Brain
 features were added (see section 5 for what is still open).
 
-- **AI path works again.** The web app pinned `gemini-1.5-flash`, which Google shut
-  down on 2025-09-29, so every enhanced decode silently 404'd and fell back. Both
-  builds now use `src/lib/models.ts`: `gemini-3.5-flash-lite` by default and
-  `gemini-3.8-flash` as the fallback, retried automatically when one is unavailable.
+- **AI path uses stable models.** Both builds use `src/lib/models.ts`: `gemini-2.5-flash-lite`
+  by default and `gemini-2.5-flash` as the fallback, retried automatically when one is unavailable.
 - **AI failures are visible.** `DecodeResult.aiError` is set when a key is supplied
   but the AI path cannot run (rate limit, rejected key, missing model). The decoder
   page shows an amber notice and the extension popup shows the same status instead
@@ -33,12 +31,14 @@ features were added (see section 5 for what is still open).
 - **Builds fail on type errors.** Root `build` is now `tsc --noEmit && vite build`;
   both packages gained a `typecheck` script. The stray `extensionerror.txt` bundle
   was deleted.
-- **Licensing is server-verified.** `license-api/` is a Cloudflare Worker + D1 that
-  receives Ko-fi webhooks and issues ES256-signed 30-day tokens. The extension
-  verifies them locally, so editing `chrome.storage` no longer grants access. The
-  hardcoded developer hash and the "any string works" activation are removed.
-- **Extension archived.** `extension-baseline/` holds a frozen snapshot of the
-  pre-fix extension source. See section 4.
+- **The extension has no license check.** The key prompt, the activation screen and
+  the expiry are gone: the popup opens straight into the settings and the
+  background worker translates without asking for a pass. It is sold as a one-time
+  payment, so there is nothing to enforce after the purchase. The build ships the
+  GPL-3.0 text and `TERMS.txt`, so sharing a copy is allowed by the licence rather
+  than a leak to close.
+- **Old gating code removed.** The unused license Worker and the pre-fix extension
+  snapshot were deleted; both existed only for the removed gating model.
 
 ---
 
@@ -49,8 +49,6 @@ features were added (see section 5 for what is still open).
 | Web app | `src/` + root config | React 18, Vite 7, Tailwind, shadcn/ui, PWA. Static deploy (`render.yaml`). |
 | Shared logic | `src/lib/` | decoder, translation (on-device engine), gemini, models, rate limit, idiom helper, types. Canonical. |
 | Extension | `wassup-extension/` (gitignored) | MV3 + crxjs. Local only; see section 4. |
-| License API | `license-api/` | Cloudflare Worker, D1, `node --test` suite. |
-| Frozen snapshot | `extension-baseline/` | Pre-fix extension source, not built. |
 
 Decode flow: `decodeMessage(text, targetLang, geminiKey?, customDict?)` applies the
 dictionary, tries Gemini when a key exists and the rate limit allows, otherwise runs
@@ -66,8 +64,7 @@ failures (`unsupported`, `needs-activation`) so the decoder falls back deliberat
 All user state is client-side. The web app uses `wassup_history`,
 `wassup_preferred_lang`, `wassup_custom_dict`, `wassup-theme`,
 `wassup_gemini_api_key`, `wassup_gemini_usage`. The extension uses
-`chrome.storage.local` (`wassupLicenseToken`, `wassupLicenseCheckedAt`,
-`wassupTargetLanguage`, `wassupUniversalToggle`, `wassupCustomDict`,
+`chrome.storage.local` (`wassupTargetLanguage`, `wassupUniversalToggle`, `wassupCustomDict`,
 `wassupGeminiKey`, `wassupGeminiModel`, `wassupDeepAI`, `wassupAiVerified`,
 `wassupReplyLang`, `wassupLastAiError`).
 
@@ -104,15 +101,15 @@ the sync twice must produce no diff (it is idempotent).
 
 ## 4. The extension is intentionally not tracked
 
-`wassup-extension/` stays in `.gitignore` so the paid extension is not published from
-this public repository. `extension-baseline/` is the only tracked copy: a frozen,
-pre-fix snapshot that nothing builds.
+`wassup-extension/` stays in `.gitignore` so the extension is not published from
+this public repository. No tracked copy of the extension exists; earlier snapshots
+were removed from the working tree and remain reachable only through git history.
 
 Consequences to keep in mind:
 
 - Fixes made inside `wassup-extension/` on this branch are local only. The extension
-  work in this session (license client, dictionary wiring, AI error reporting,
-  dependency declaration, generated lib) exists on the maintainer's machine.
+  work in this session (dictionary wiring, AI error reporting, dependency
+  declaration, generated lib) exists on the maintainer's machine.
 - `wassup-extension/dist.pem` is the CRX signing key. It is gitignored and excluded
   from the baseline. Never commit it; rotate it if it ever leaks.
 - If real history is wanted later, give the extension its own private remote.
@@ -121,22 +118,17 @@ Consequences to keep in mind:
 
 ## 5. What is still open
 
-1. **Deploy the license API before shipping.** The code is complete and tested, but
-   activation returns "the license server is not configured in this build" until
-   `LICENSE_API_URL` and `LICENSE_PUBLIC_JWK` are set in
-   `wassup-extension/src/lib/license.ts` and the Worker is deployed with its secrets
-   (`license-api/README.md` has the exact steps, including the Ko-fi webhook URL).
-2. **Existing Pro users must re-activate once.** Old `wassupProKey` / `activationTime`
-   values are ignored by design. Consider mentioning it in the renewal message.
-3. **Learning Brain is still unstarted** apart from the dictionary, which is now live.
+1. **Distribution is the Ko-fi ZIP.** The landing page CTAs point at the shop item, so
+   that entry has to stay in step with the build you ship. The price buys the packaged
+   build and install support, not exclusivity: the code is public GPL-3.0 and the ZIP
+   says so, so a shared copy is permitted by design.
+2. **Learning Brain is still unstarted** apart from the dictionary, which is now live.
    Remaining items from `LEARNING_BRAIN_PLAN.md`: context memory (last ~15 messages),
    the feedback loop plus `feedbackService.ts`, and the suggested-reply / non-English
    translation prompt overhaul.
-4. **Auth remains a mock.** `AuthPage.tsx` just navigates after a timeout; there is
+3. **Auth remains a mock.** `AuthPage.tsx` just navigates after a timeout; there is
    no backend, no accounts, and history is per-device.
-5. **Ko-fi only notifies on payment.** Refunds and chargebacks are not observed, so a
-   refunded pass stays valid until it expires.
-6. **The free decoder is still best-effort.** On-device translation needs Chrome or
+4. **The free decoder is still best-effort.** On-device translation needs Chrome or
    Edge 138+ and a one-time model download per language pair; everywhere else the
    fallback dictionary is tiny. The safety scanner is regex-based and only aims at
    illegal content, not general moderation.
@@ -148,12 +140,6 @@ Consequences to keep in mind:
 - `npx tsc --noEmit` in the root and in `wassup-extension/`.
 - `npm run build` in the root; the extension build with its sync prebuild.
 - `node scripts/sync-extension-lib.mjs` run twice, no diff on the second run.
-- `cd license-api && npm test` - 29 tests covering token signing/verification
-  (tampering, expiry, wrong key, malformed), webhook authentication and every
-  rejection path (unset secret, absent or malformed bodies, non-string tokens,
-  missing order fields), key minting, claim lookup (email alone, order id, foreign
-  email), proof that a rejected webhook cannot be claimed or activated, activation
-  of a key (missing, unknown, already used), and rate limiting.
 - Manual web-app smoke test of a decode with and without a Personal Dictionary entry,
   plus a browser check that an unsupported engine shows the word-lookup notice.
 

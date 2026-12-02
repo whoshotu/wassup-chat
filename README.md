@@ -23,7 +23,7 @@ The decoder works without any API key: translation uses the browser's built-in o
 - **Enhanced Tone Analysis**: Context-aware, nuanced tone detection
 - **Slang Breakdown**: AI explains cultural context and meaning of slang
 - **Smart Suggestions**: Relevant reply suggestions based on message content
-- **Current Models**: `gemini-3.5-flash-lite` by default, or `gemini-3.8-flash`, both free-tier
+- **Current Models**: `gemini-2.5-flash-lite` by default, or `gemini-2.5-flash`, both stable Gemini API models
 - **Rate Limited**: 15 requests/min, 1,500/day (Gemini free tier)
 - **Visible Fallback**: If the AI path fails or the limit is hit, the result says so and the free decoder is used
 
@@ -42,7 +42,7 @@ All detection runs client-side. Adult/NSFW content is allowed (this app is for c
 
 ## Get the Browser Extension
 
-**Wassup Decoder Pro** - Auto-translates chat in real-time on cam sites!
+**Wassup Decoder extension** - Auto-translates chat in real-time on cam sites. Bought once, then yours: no subscription, no renewal, no expiry.
 
 ### Features
 
@@ -52,11 +52,13 @@ All detection runs client-side. Adult/NSFW content is allowed (this app is for c
 - **Tone Detection**: See the intent behind messages (flirty, hype, negative, etc.)
 - **Smart Replies**: Get suggested responses in the viewer's language
 
-### Get Access
+### Get access
 
-1. **[Get it on Ko-fi](https://ko-fi.com/s/443060ea79)** - Purchase to unlock 30 days of Pro
-2. Install the extension in Chrome or Brave
-3. Enjoy unlimited auto-translations!
+1. **[Get it on Ko-fi](https://ko-fi.com/s/443060ea79)** - one-time payment for the extension build
+2. Open `chrome://extensions`, enable Developer mode, then **Load unpacked** and pick the unzipped `dist` folder
+3. Choose your language in the popup. Everything is unlocked: no key to paste, no renewal, no expiry.
+
+Building it from source instead: `cd wassup-extension && npm install && npm run build`.
 
 ---
 
@@ -69,7 +71,6 @@ All detection runs client-side. Adult/NSFW content is allowed (this app is for c
 - **State Management**: React Context API
 - **Storage**: LocalStorage for user data, message history, and API keys
 - **Translation**: on-device Translator API (no key, no network) with a local word-lookup fallback + Gemini AI (optional)
-- **Pro licensing**: Cloudflare Worker + D1 (see `license-api/`)
 - **PWA**: vite-plugin-pwa with Workbox
 
 ## Getting Started
@@ -125,8 +126,6 @@ src/
 └── index.css             # Tailwind CSS + custom utilities
 scripts/
 └── sync-extension-lib.mjs # Copies src/lib into the extension workspace
-license-api/              # Cloudflare Worker that verifies Pro purchases
-extension-baseline/       # Frozen pre-fix snapshot of the extension
 ```
 
 ## Data Storage (All Client-Side)
@@ -150,18 +149,13 @@ npm run sync:lib   # copies src/lib and src/data into wassup-extension/
 
 The extension's `predev` and `prebuild` scripts run the sync automatically, and the generated files carry a "do not edit" banner. Edit `src/lib` only.
 
-`wassup-extension/` is gitignored so the paid extension is not published from this repository; `extension-baseline/` holds a frozen snapshot of its pre-fix source.
+`wassup-extension/` is gitignored so the extension is not published from this repository.
 
-## Pro license verification
+## Extension licensing
 
-The extension's 30-day Pro pass is verified by a server, not by local storage:
+The extension is a one-time purchase: a single payment buys the build, and there is no subscription, renewal or expiry. There is no license check and no activation step inside the extension, so nothing can expire and nothing phones home.
 
-- `license-api/` is a Cloudflare Worker (free plan) that receives Ko-fi webhooks, stores a hash of the buyer's email and order id plus a license key minted for that purchase, and issues a 30-day ES256-signed token the first time the extension activates the key.
-- Buyers read their key on `/claim` with the email and order id from their Ko-fi receipt. The 30 days start at that first activation, and a key can be activated once.
-- The extension verifies that token against an embedded public key, so expiry cannot be extended by editing `chrome.storage`.
-- Deploy steps and the Ko-fi webhook setup are in [license-api/README.md](license-api/README.md).
-
-This stops free activation, date tampering, and order-id reuse. It does not stop someone from unpacking and patching the extension bundle, which is inherent to locally installed code.
+The extension is GPL-3.0-only, like the rest of this repository, and each build ships `LICENSE` and `TERMS.txt` next to `INSTALL_GUIDE.html`. A buyer may redistribute it. The payment covers the packaged build and install support, not exclusive rights to the code.
 
 ## License
 
