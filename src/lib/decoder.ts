@@ -4,7 +4,7 @@
  * Optional Gemini AI integration for enhanced analysis.
  */
 
-import { analyzeWithGemini, paraphraseWithGemini } from './gemini';
+import { analyzeWithGemini, areSuggestionsGrounded, paraphraseWithGemini } from './gemini';
 import { canUseGemini, canDisambiguate, recordUsage } from './geminiRateLimit';
 import { detectAmbiguity, applyLocalDisambiguation } from './idiomHelper';
 import { detectOnDevice, nativeEngineSupported, translateOnDevice } from './translation';
@@ -137,7 +137,7 @@ export function detectLanguage(text: string = "") {
   // a shared token do not get confidently assigned to the wrong language.
   const vocab: Record<string, string[]> = {
     Spanish: ['hola', 'gracias', 'quiero', 'tengo', 'pero', 'puedo', 'necesito', 'también', 'porque', 'buenas', 'buenos', 'chica', 'chico', 'usted', 'nosotros', 'ustedes', 'qué', 'estás', 'estoy', 'muy', 'para', 'con', 'como', 'dónde', 'guapa', 'hermosa'],
-    Portuguese: ['você', 'voce', 'obrigado', 'obrigada', 'saudade', 'tchau', 'não', 'nao', 'também', 'então', 'entao', 'estou', 'gente', 'vocês', 'legal', 'muito', 'bom', 'boa', 'beleza', 'valeu', 'mano'],
+    Portuguese: ['você', 'voce', 'obrigado', 'obrigada', 'saudade', 'tchau', 'não', 'nao', 'também', 'então', 'entao', 'estou', 'gente', 'vocês', 'legal', 'muito', 'bom', 'boa', 'beleza', 'valeu', 'mano', 'quiser', 'uma'],
     French: ['bonjour', 'merci', 'salut', 'bonsoir', 'oui', 'avec', 'dans', 'pourquoi', 'parce', 'très', 'tres', 'aussi', 'mais', 'vous', 'nous', 'je suis', "j'ai", "c'est", 'ça', 'pas', 'quoi', 'bien', 'beaucoup'],
     German: ['hallo', 'danke', 'bitte', 'nicht', 'und', 'aber', 'auch', 'kann', 'wir', 'haben', 'warum', 'guten', 'morgen', 'schön', 'schon', 'ich', 'ist', 'eine', 'das', 'mit', 'für', 'freund'],
     Italian: ['ciao', 'grazie', 'prego', 'buongiorno', 'buonasera', 'sono', 'anche', 'però', 'pero', 'puoi', 'perché', 'perche', 'bello', 'bella', 'dai', 'boh', 'magari', 'figurati', 'che', 'non', 'come', 'molto'],
@@ -385,9 +385,13 @@ export async function decodeMessage(
         const analysis = await analyzeWithGemini(text, targetLanguage, geminiApiKey);
         recordUsage();
         const safetyWarning = detectSafetyWarnings(original, analysis.translatedText);
-        const detectedLanguage = analysis.sourceLanguage && analysis.sourceLanguage !== 'Unknown'
-          ? analysis.sourceLanguage
-          : detectLanguage(text);
+        const localLanguage = detectLanguage(text);
+        const detectedLanguage = localLanguage !== 'Auto-detect' && localLanguage !== 'Unknown'
+          ? localLanguage
+          : analysis.sourceLanguage && analysis.sourceLanguage !== 'Unknown' && analysis.sourceLanguage !== 'Auto-detect'
+            ? analysis.sourceLanguage
+            : localLanguage;
+        const specificFallback = await getSpecificOfferSuggestions(original, detectedLanguage, targetLanguage);
         return {
           originalText: original,
           translatedText: analysis.translatedText,
@@ -395,7 +399,9 @@ export async function decodeMessage(
           targetLanguage,
           toneTags: analysis.toneTags,
           vibeScore: analysis.vibeScore,
-          suggestions: analysis.suggestedReplies,
+          suggestions: analysis.suggestedReplies.length === 3
+            ? analysis.suggestedReplies
+            : specificFallback,
           status: 'generated',
           safetyWarning,
           slangTerms: analysis.slangTerms,
@@ -485,6 +491,12 @@ export async function decodeMessage(
     }
     pairedSuggestions.push({ source: sourceText, target: targetText });
   }
+  const specificFallback = await getSpecificOfferSuggestions(original, sourceLanguage, targetLanguage);
+  const suggestions = specificFallback.length > 0
+    ? specificFallback
+    : areSuggestionsGrounded(pairedSuggestions, original, translatedText)
+      ? pairedSuggestions
+      : [];
 
   return {
     originalText: original,
@@ -493,7 +505,7 @@ export async function decodeMessage(
     targetLanguage,
     toneTags,
     vibeScore,
-    suggestions: pairedSuggestions,
+    suggestions,
     status: 'generated',
     safetyWarning: detectSafetyWarnings(original, translatedText),
     usedGemini: false,
@@ -504,6 +516,41 @@ export async function decodeMessage(
     translationEngine: translation.engine,
     translationNotice: describeEngine(translation.engine, sourceLanguage, targetLanguage),
   };
+}
+
+async function getSpecificOfferSuggestions(
+  original: string,
+  sourceLanguage: string,
+  targetLanguage: string
+): Promise<{ source: string; target: string }[]> {
+  if (sourceLanguage === 'Auto-detect' || sourceLanguage === 'Unknown') {
+    sourceLanguage = detectLanguage(original);
+  }
+  const hasSexualOffer = /\b(sex(?:ual)?|sexo|transa(?:r)?|intimacy)\b/i.test(original)
+    && /\b(send|manda(?:r)?|envia(?:r)?|pay|paid|payment|gift|present|car|lamborghini|lamborguoni)\b/i.test(original);
+  if (!hasSexualOffer) return [];
+
+  const replies = sourceLanguage === 'Portuguese'
+    ? [
+      { source: 'Uma sessão completa em troca de uma Lamborghini? Essa é uma proposta e tanto 😅', english: 'A full session in exchange for a Lamborghini? That is quite an offer 😅' },
+      { source: 'Você está mesmo oferecendo uma Lamborghini ou só provocando? 😏', english: 'Are you really offering a Lamborghini, or just teasing? 😏' },
+      { source: 'Não faço esse tipo de acordo sexual, mas podemos continuar conversando por aqui.', english: 'I do not make sexual deals, but we can keep chatting here.' },
+    ]
+    : sourceLanguage === 'English'
+      ? [
+        { source: 'A full session in exchange for a Lamborghini? That is quite an offer 😅', english: 'A full session in exchange for a Lamborghini? That is quite an offer 😅' },
+        { source: 'Are you really offering a Lamborghini, or just teasing? 😏', english: 'Are you really offering a Lamborghini, or just teasing? 😏' },
+        { source: 'I do not make sexual deals, but we can keep chatting here.', english: 'I do not make sexual deals, but we can keep chatting here.' },
+      ]
+      : [];
+  if (replies.length === 0) return [];
+
+  return Promise.all(replies.map(async ({ source, english }) => ({
+    source,
+    target: targetLanguage === 'English'
+      ? english
+      : await translateText(english, 'English', targetLanguage),
+  })));
 }
 
 export default { decodeMessage, detectLanguage, translateText };

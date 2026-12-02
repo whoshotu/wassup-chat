@@ -342,7 +342,7 @@ export function DecoderPage() {
                       Suggested Responses
                     </h4>
                     <div className="grid gap-2">
-                      {result.suggestions.map((s, idx) => (
+                      {result.suggestions.length > 0 ? result.suggestions.map((s, idx) => (
                         <div key={idx} className="bg-[#0a0a0c] p-3 rounded-lg border border-white/5 hover:border-primary/30 transition-colors group">
                           <div className="flex justify-between items-start gap-2 mb-1.5">
                             <p className="text-sm text-slate-200 font-medium leading-snug">
@@ -363,7 +363,11 @@ export function DecoderPage() {
                             <span>{s.target}</span>
                           </p>
                         </div>
-                      ))}
+                      )) : (
+                        <p className="text-sm text-slate-500">
+                          No message-specific replies were available. Generic suggestions are hidden.
+                        </p>
+                      )}
                     </div>
                   </div>
                 </CardContent>
