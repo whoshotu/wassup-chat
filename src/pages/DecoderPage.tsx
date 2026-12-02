@@ -34,7 +34,6 @@ import type { DecodeResult as BaseDecodeResult, GeminiUsageStats } from '@/types
 import { usePersonalDictionary } from '@/hooks/usePersonalDictionary'
 import { PersonalDictionaryCard } from '@/components/PersonalDictionaryCard'
 import { TranslationEngineBadge } from '@/components/TranslationEngineBadge'
-import { SiteFooter } from '@/components/SiteFooter'
 import { DEFAULT_GEMINI_MODEL, getFallbackGeminiModel } from '@/lib/models'
 
 // UI-level decode record: the shared decode result plus what history needs.
@@ -809,11 +808,6 @@ export function DecoderPage() {
           {activeTab === 'info' && renderInfo()}
         </div>
       </main>
-
-      {/* Footer */}
-      <div className="pb-20">
-        <SiteFooter />
-      </div>
 
       {/* Bottom Nav */}
       <nav className="fixed bottom-0 left-0 right-0 border-t border-white/5 bg-[#0a0a0c]/90 backdrop-blur-xl px-4 py-3 flex items-center justify-around z-50">
