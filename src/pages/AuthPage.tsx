@@ -72,16 +72,16 @@ export default function AuthPage() {
               {!isLogin && (
                 <div className="space-y-2">
                   <Label htmlFor="name" className="text-slate-400">Full Name</Label>
-                  <Input id="name" placeholder="John Doe" className="bg-[#0a0a0c] border-white/10 h-11" required />
+                  <Input id="name" name="name" autoComplete="name" placeholder="John Doe" className="bg-[#0a0a0c] border-white/10 h-11" required />
                 </div>
               )}
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-slate-400">Email Address</Label>
-                <Input id="email" type="email" placeholder="name@example.com" className="bg-[#0a0a0c] border-white/10 h-11" required />
+                <Input id="email" name="email" type="email" autoComplete="email" placeholder="name@example.com" className="bg-[#0a0a0c] border-white/10 h-11" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="pass" className="text-slate-400">Password</Label>
-                <Input id="pass" type="password" placeholder="••••••••" className="bg-[#0a0a0c] border-white/10 h-11" required />
+                <Input id="pass" name="password" type="password" autoComplete={isLogin ? "current-password" : "new-password"} placeholder="••••••••" className="bg-[#0a0a0c] border-white/10 h-11" required />
               </div>
 
               <Button 

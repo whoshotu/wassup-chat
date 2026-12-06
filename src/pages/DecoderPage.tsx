@@ -187,7 +187,10 @@ export function DecoderPage() {
             <CardTitle className="text-base font-medium text-slate-200">Paste Chat Message</CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
-            <Textarea 
+            <label htmlFor="chat-message" className="sr-only">Chat message</label>
+            <Textarea
+              id="chat-message"
+              name="chatMessage"
               placeholder="Paste the message you want to decode..." 
               className="min-h-[150px] bg-[#0a0a0c] border-white/5 focus:ring-primary focus:border-primary/50 text-base placeholder:text-slate-600 resize-none h-40"
               value={inputText} 
@@ -195,9 +198,9 @@ export function DecoderPage() {
             />
             
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500">Translate to</label>
+              <label htmlFor="translate-language" className="text-xs font-bold uppercase tracking-wider text-slate-500">Translate to</label>
               <Select value={targetLanguage} onValueChange={handleSetTargetLanguage}>
-                <SelectTrigger className="w-full bg-[#0a0a0c] border-white/5 text-slate-300">
+                <SelectTrigger id="translate-language" className="w-full bg-[#0a0a0c] border-white/5 text-slate-300">
                   <SelectValue placeholder="Select Language" />
                 </SelectTrigger>
                 <SelectContent className="bg-[#121216] border-white/10 text-slate-200">
@@ -401,7 +404,11 @@ export function DecoderPage() {
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-          <input 
+          <label htmlFor="message-history-search" className="sr-only">Search message history</label>
+          <input
+            id="message-history-search"
+            name="messageHistorySearch"
+            type="search"
             placeholder="Search messages..." 
             className="w-full bg-[#121216] border border-white/5 rounded-xl py-2.5 pl-10 pr-4 text-slate-300 text-sm focus:outline-none focus:border-primary/50"
             value={searchQuery}
@@ -508,9 +515,9 @@ export function DecoderPage() {
         </CardHeader>
         <CardContent className="pt-6 space-y-6">
           <div className="space-y-2">
-            <label className="text-sm font-bold text-white">Primary Language</label>
+            <label htmlFor="primary-language" className="text-sm font-bold text-white">Primary Language</label>
             <Select value={targetLanguage} onValueChange={handleSetTargetLanguage}>
-              <SelectTrigger className="bg-[#0a0a0c] border-white/10 text-slate-300">
+              <SelectTrigger id="primary-language" className="bg-[#0a0a0c] border-white/10 text-slate-300">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-[#121216] border-white/10 text-slate-200">
@@ -537,9 +544,12 @@ export function DecoderPage() {
         </CardHeader>
         <CardContent className="pt-6 space-y-4">
           <div className="space-y-2">
-            <label className="text-sm font-bold text-white">API Key</label>
+            <label htmlFor="gemini-api-key" className="text-sm font-bold text-white">API Key</label>
             <input
+              id="gemini-api-key"
+              name="geminiApiKey"
               type="password"
+              autoComplete="off"
               placeholder="AIza..."
               value={geminiApiKey}
               onChange={(e) => setGeminiApiKey(e.target.value)}

@@ -39,18 +39,28 @@ export function PersonalDictionaryCard({ entries, onAdd, onRemove }: PersonalDic
           Teach the decoder slang only your community uses. Entries are replaced with their meaning before translation and AI analysis.
         </p>
         <div className="flex flex-col sm:flex-row gap-2">
-          <input
-            placeholder="Slang word"
-            value={term}
-            onChange={(e) => setTerm(e.target.value)}
-            className="flex-1 bg-[#0a0a0c] border border-white/10 rounded-xl py-2.5 px-4 text-slate-300 text-sm focus:outline-none focus:border-primary/50"
-          />
-          <input
-            placeholder="Meaning"
-            value={meaning}
-            onChange={(e) => setMeaning(e.target.value)}
-            className="flex-1 bg-[#0a0a0c] border border-white/10 rounded-xl py-2.5 px-4 text-slate-300 text-sm focus:outline-none focus:border-primary/50"
-          />
+          <label className="flex-1" htmlFor="personal-dictionary-term">
+            <span className="sr-only">Slang word</span>
+            <input
+              id="personal-dictionary-term"
+              name="slangTerm"
+              placeholder="Slang word"
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+              className="w-full bg-[#0a0a0c] border border-white/10 rounded-xl py-2.5 px-4 text-slate-300 text-sm focus:outline-none focus:border-primary/50"
+            />
+          </label>
+          <label className="flex-1" htmlFor="personal-dictionary-meaning">
+            <span className="sr-only">Meaning</span>
+            <input
+              id="personal-dictionary-meaning"
+              name="meaning"
+              placeholder="Meaning"
+              value={meaning}
+              onChange={(e) => setMeaning(e.target.value)}
+              className="w-full bg-[#0a0a0c] border border-white/10 rounded-xl py-2.5 px-4 text-slate-300 text-sm focus:outline-none focus:border-primary/50"
+            />
+          </label>
           <Button
             onClick={handleAdd}
             disabled={!canAdd}
