@@ -23,7 +23,7 @@ The decoder works without any API key: translation uses the browser's built-in o
 - **Enhanced Tone Analysis**: Context-aware, nuanced tone detection
 - **Slang Breakdown**: AI explains cultural context and meaning of slang
 - **Smart Suggestions**: Relevant reply suggestions based on message content
-- **Current Models**: `gemini-2.5-flash-lite` by default, or `gemini-2.5-flash`, both stable Gemini API models
+- **Current Models**: `gemini-3.5-flash-lite` by default, or `gemini-3.8-flash`, both stable Gemini API models
 - **Rate Limited**: 15 requests/min, 1,500/day (Gemini free tier)
 - **Visible Fallback**: If the AI path fails or the limit is hit, the result says so and the free decoder is used
 

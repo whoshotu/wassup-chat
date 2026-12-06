@@ -10,8 +10,8 @@
 The project review found a set of defects; this branch fixes them. No Learning Brain
 features were added (see section 5 for what is still open).
 
-- **AI path uses stable models.** Both builds use `src/lib/models.ts`: `gemini-2.5-flash-lite`
-  by default and `gemini-2.5-flash` as the fallback, retried automatically when one is unavailable.
+- **AI path uses stable models.** Both builds use `src/lib/models.ts`: `gemini-3.5-flash-lite`
+  by default and `gemini-3.8-flash` as the fallback, retried automatically when one is unavailable.
 - **AI failures are visible.** `DecodeResult.aiError` is set when a key is supplied
   but the AI path cannot run (rate limit, rejected key, missing model). The decoder
   page shows an amber notice and the extension popup shows the same status instead

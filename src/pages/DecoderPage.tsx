@@ -603,6 +603,7 @@ export function DecoderPage() {
                     (modelId): modelId is string => typeof modelId === 'string'
                   )
                   let verified = false
+                  let failureStatus: number | undefined
                   for (const modelId of modelIds) {
                     const response = await fetch(
                       `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`,
@@ -618,13 +619,18 @@ export function DecoderPage() {
                       verified = true
                       break
                     }
+                    failureStatus = response.status
                     if (response.status !== 404) break
                   }
                   if (!verified) {
-                    setGeminiApiKey('')
-                    localStorage.removeItem('wassup_gemini_api_key')
-                    setGeminiUsage(getUsage())
-                    alert('Gemini rejected the API key or did not make a supported model available.')
+                    const message = failureStatus === 404
+                      ? 'Neither supported Gemini model is available for this API key. Check that the key has Gemini API access.'
+                      : failureStatus === 401 || failureStatus === 403
+                        ? 'Google rejected this API key or it does not have Gemini API access.'
+                        : failureStatus === 429
+                          ? 'Gemini rejected the verification request because the key or project is rate limited.'
+                          : `Gemini key verification failed${failureStatus ? ` (HTTP ${failureStatus})` : ''}.`
+                    alert(message)
                     return
                   }
                   localStorage.setItem('wassup_gemini_api_key', key)
