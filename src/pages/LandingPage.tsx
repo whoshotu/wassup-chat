@@ -1,7 +1,8 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Globe, Heart, Shield, Zap, Chrome, MousePointer2, Languages, Eye, Cpu, MessageSquare, BookOpen } from "lucide-react";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ export default function LandingPage() {
             <span className="relative inline-flex rounded-full h-2 w-2 bg-black/50" />
           </span>
           <p className="text-black text-xs sm:text-sm font-bold tracking-tight text-center">
-            🚀 <strong className="font-black">NEW:</strong> Wassup Decoder Pro auto-translates foreign chat on Chaturbate, Stripchat, and other sites with chat.
+            🚀 <strong className="font-black">ONE-TIME PAYMENT:</strong> buy the decoder extension once and keep it. No subscription, no renewal, no expiry.
           </p>
           <span className="hidden sm:flex items-center gap-1 bg-black/15 hover:bg-black/25 transition-colors text-black text-xs font-black px-3 py-1 rounded-full shrink-0">
             Get it on Ko-fi
@@ -50,7 +51,7 @@ export default function LandingPage() {
             rel="noopener noreferrer"
             className="hidden sm:inline-flex text-sm font-medium text-slate-400 hover:text-white transition-colors"
           >
-            Pro extension
+            Get the extension
           </a>
           <Button 
             className="bg-primary hover:bg-primary/90 text-white rounded-xl px-6"
@@ -91,7 +92,7 @@ export default function LandingPage() {
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center h-14 px-10 border border-white/10 bg-white/5 hover:bg-white/10 text-white rounded-2xl text-lg transition-all"
           >
-            Get the Pro extension
+            Get the extension
           </a>
         </div>
 
@@ -226,8 +227,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Extension Pro Ad Section */}
-      <section className="relative z-10 py-32 px-6 overflow-hidden">
+      {/* Extension Section */}
+      <section id="extension" className="relative z-10 py-32 px-6 overflow-hidden">
         {/* Background glow for this section */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[60%] bg-amber-500/5 blur-[140px] rounded-full" />
@@ -238,7 +239,7 @@ export default function LandingPage() {
           <div className="flex justify-center mb-12">
             <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/20 rounded-full px-4 py-1.5">
               <Chrome className="w-4 h-4 text-amber-400" />
-              <span className="text-xs font-bold uppercase tracking-widest text-amber-400">Chrome extension · 30-day pass</span>
+              <span className="text-xs font-bold uppercase tracking-widest text-amber-400">Chrome extension · one-time payment</span>
             </div>
           </div>
 
@@ -252,7 +253,7 @@ export default function LandingPage() {
                 </h2>
               </div>
               <p className="text-slate-400 text-lg mb-10 leading-relaxed">
-                <strong className="text-white">Wassup Decoder Pro</strong> sits in your browser and translates foreign chat as it arrives. It has dedicated handling for Chaturbate and Stripchat, and universal mode picks up foreign messages on other sites with chat. No copy-paste, no second tab.
+                <strong className="text-white">The Wassup Decoder extension</strong> sits in your browser and translates foreign chat as it arrives. It has dedicated handling for Chaturbate and Stripchat, and universal mode picks up foreign messages on other sites with chat. No copy-paste, no second tab. You pay once and it stays yours: no subscription, no renewal, no expiry.
               </p>
 
               {/* Feature Pills */}
@@ -281,14 +282,11 @@ export default function LandingPage() {
                   className="inline-flex items-center gap-2 h-14 px-8 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-2xl text-base shadow-xl shadow-amber-500/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <Chrome className="w-5 h-5" />
-                  Get Decoder Pro on Ko-fi
+                  Get the extension on Ko-fi
                 </a>
                 <div className="flex flex-col justify-center gap-0.5">
-                  <span className="text-xs text-slate-500 font-medium">30-day pass, one-time payment</span>
-                  <span className="text-xs text-slate-600">Chrome, Brave and Edge. Installs from a ZIP. Claim your license key with your Ko-fi order ID and email, then paste it into the popup.</span>
-                  <Link to="/claim" className="text-xs font-bold text-amber-400 hover:text-amber-300 transition-colors">
-                    Already bought? Claim your key →
-                  </Link>
+                  <span className="text-xs text-slate-500 font-medium">One-time payment. Everything unlocked.</span>
+                  <span className="text-xs text-slate-600">Chrome, Brave and Edge. Installs from a ZIP and keeps working: no renewal, no expiry, no license key to paste.</span>
                 </div>
               </div>
             </div>
@@ -396,13 +394,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="relative z-10 py-12 px-6 border-t border-white/5 text-center text-slate-600 text-sm">
-        <div className="flex items-center justify-center gap-2 mb-4">
-           <Sparkles className="w-4 h-4 opacity-40" />
-           <span className="font-bold tracking-tighter uppercase text-slate-500">Wassup Decoder</span>
-        </div>
-        <p>&copy; 2026 Wassup. Free decoder in the browser. The Pro extension is a 30-day pass.</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -33,7 +33,7 @@ core
 .github/
 
 # Ignore the live extension workspace so the paid extension is not published.
-# Only the frozen pre-fix snapshot in extension-baseline/ is tracked.
+# The extension source is not published from this repository.
 wassup-extension/
 wassup-extension/dist.pem
 *.crx

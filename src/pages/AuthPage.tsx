@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sparkles, ArrowLeft, Loader2 } from "lucide-react";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export default function AuthPage() {
   const navigate = useNavigate();
@@ -118,10 +119,14 @@ export default function AuthPage() {
 
             <p className="text-center text-xs text-slate-600 mt-8">
                 By continuing, you agree to our Terms and Privacy Policy. <br />
-                Wassup is 100% free and unlimited.
+                The decoder is free and unlimited. The browser extension is a one-time payment.
             </p>
           </CardContent>
         </Card>
+      </div>
+
+      <div className="w-full max-w-4xl relative z-10">
+        <SiteFooter />
       </div>
     </div>
   );
